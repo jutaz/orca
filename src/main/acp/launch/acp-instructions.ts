@@ -222,6 +222,13 @@ export const deliverDevinInstructions = keptWithSession(async ({ text, cwd }) =>
   return {}
 })
 
+// dsh reads the folder's AGENTS.local.md as a local overlay after AGENTS.md (checked live on
+// 0.2.2-rc.5), so every launch rewrites it with the current text.
+export const deliverDshInstructions = givenEachStart(async ({ text, cwd }) => {
+  await writeFolderContextFile(cwd, 'AGENTS.local.md', 'DeepSeek Harness', text)
+  return {}
+})
+
 // CodeBuddy rebuilds its system prompt from the folder's CODEBUDDY.local.md at every start, reopens
 // included (checked live on 2.185.0). Its --append-system-prompt takes only inline text, which a
 // grown bot preamble would push past Windows' command-line limit.
