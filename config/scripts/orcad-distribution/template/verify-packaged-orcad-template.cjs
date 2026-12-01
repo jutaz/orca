@@ -157,8 +157,14 @@ function verifyTarget(resourcesDir, templateDir, target, value, schemaVersion) {
   requireExactNames(listFiles(targetDir), inventory, `${target} file inventory`)
 }
 
+// Local patched builds can't cross-build darwin/win32 prebuilds, so they ship only the host's slot.
+function packagedTemplateTargets(env = process.env) {
+  const narrowed = (env.ORCA_ORCAD_TEMPLATE_TARGETS ?? '').split(',').filter(Boolean)
+  return narrowed.length > 0 ? narrowed : ORCAD_TEMPLATE_TARGETS
+}
+
 /** `targets` narrows the inventory for a CI-only partial template; packaging checks them all. */
-function verifyPackagedOrcadTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARGETS) {
+function verifyPackagedOrcadTemplate(resourcesDir, targets = packagedTemplateTargets()) {
   const templateDir = join(resourcesDir, 'orcad-template')
   const manifest = requireRecord(readManifest(templateDir), 'manifest')
   if (![TEMPLATE_SCHEMA_VERSION, 4, 5].includes(manifest.schemaVersion)) {
